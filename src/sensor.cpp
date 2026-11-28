@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <algorithm>
 #include <freertos/FreeRTOS.h>
+#include <freertos/queue.h>
 #include "lidar.h"
 
 #define MINIMUM_INTENSITY 12
@@ -29,10 +30,10 @@ extern QueueHandle_t sensorQueue;
 static bool checkAngleInRange(float angle, float startAngle, float endAngle) {
     // for angles like (15 to 45) degrees
     if (startAngle <= endAngle) {
-        return angle >= startDeg && angle <= endDeg
+        return angle >= startAngle && angle <= endAngle;
     }
     // for angles like (345 to 15) degrees
-    return angle >= startDeg || angle <= endDeg;
+    return angle >= startAngle || angle <= endAngle;
 }
 
 // Sensor task to check minimum distance at front, left and right (meters)
