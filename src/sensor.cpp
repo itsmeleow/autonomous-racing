@@ -1,16 +1,3 @@
-#include <Arduino.h>
-#include <algorithm>
-#include <freertos/FreeRTOS.h>
-#include "freertos/task.h"
-#include <freertos/queue.h>
-#include "lidar.h"
-#include "sensor.h"
-
-#define MINIMUM_INTENSITY 12
-
-constexpr float SIDE_MAX_M  = 3.0f;
-constexpr float FRONT_MAX_M = 4.0f;
-
 /* we will check sensor readings at front, right and left for minimum distance (meters)
  * Angle range in degrees that we will check:
  * FRONT: (345, 15)
@@ -18,9 +5,22 @@ constexpr float FRONT_MAX_M = 4.0f;
  * LEFT: (300, 330)
  */
 
+ #include <Arduino.h>
+#include <algorithm>
+#include <freertos/FreeRTOS.h>
+#include "freertos/task.h"
+#include <freertos/queue.h>
+#include "lidar.h"
+#include "sensor_task.h"
+
+#define MINIMUM_INTENSITY 12
+
+constexpr float SIDE_MAX_M  = 3.0f;
+constexpr float FRONT_MAX_M = 4.0f;
+
 // will be instantiated in main.cpp
 extern LiDAR lidar;
-extern QueueHandle_t sensorQueue;
+
 
 // Checks if our angle is between startAngle and endAngle
 static bool checkAngleInRange(float angle, float startAngle, float endAngle) {
@@ -31,6 +31,7 @@ static bool checkAngleInRange(float angle, float startAngle, float endAngle) {
     // for angles like (345 to 15) degrees
     return angle >= startAngle || angle <= endAngle;
 }
+
 
 // Sensor task to check minimum distance at front, left and right (meters)
 void SensorTask(void *pvParameters) {
