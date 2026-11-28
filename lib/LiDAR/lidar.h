@@ -21,6 +21,29 @@ typedef struct __attribute__((packed)) {
     uint16_t    end_angle;
     uint16_t    timestamp;
     uint8_t     crc8;
-} LiDARFrameTypeDef;
+} LiDARFrame;
+
+// The application configures and owns the UART before calling begin().
+class LiDAR {
+public:
+    void begin(Stream &serial);
+    void reset();
+
+    // Call frequently from loop(); consumes bytes already available on the UART.
+    void update();
+    bool available() const;
+    // Returns false when no new frame is ready; leaves output unchanged.
+    bool readFrame(LiDARFrame &output);
+
+private:
+    void processByte(uint8_t byte);
+    bool decodePacket(LiDARFrame &output) const;
+
+    Stream *serial_ = nullptr;
+    uint8_t buffer_[sizeof(LiDARFrame)] = {};
+    size_t buffered_ = 0;
+    LiDARFrame frame_ = {};
+    bool frameReady_ = false;
+};
 
 #endif
