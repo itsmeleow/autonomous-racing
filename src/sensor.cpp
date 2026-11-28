@@ -1,7 +1,6 @@
 #include <Arduino.h>
 #include <algorithm>
 #include <freertos/FreeRTOS.h>
-#include <freertos/queue.h>
 #include "lidar.h"
 
 #define MINIMUM_INTENSITY 12
@@ -45,7 +44,7 @@ void SensorTask(void *pvParameters) {
         lidar.update();
         while(lidar.available()) {
             LiDARFrame frame;
-            if (lidar.readFrame()) {
+            if (lidar.readFrame(frame)) {
 
                 /* every lidar frame contains 12 points of data
                  * - we need to figure out the difference in angle between the frames
@@ -79,7 +78,7 @@ void SensorTask(void *pvParameters) {
             // our ld19 has a default 10 Hz rotation = 100 ms
             TickType_t now = xTaskGetTickCount();
             if ((now - prevDataTime) >= pdMS_TO_TICKS(100)) {
-                SensorData out = {frontMinDist, rightMinDist, leftMinDist, now}
+                SensorData out = {frontMinDist, rightMinDist, leftMinDist, now};
                 xQueueOverwrite(sensorQueue, &out);
 
                 // reset variables for next rotation

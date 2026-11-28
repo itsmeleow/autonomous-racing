@@ -32,10 +32,10 @@ struct ArcScan {
 class Scanner {
 public:
     void reset();
-    void setConfigure(float minleftArc, float maxleftArc, float minrightArc, float maxrightArc, float centerArc);
     void update(const LiDARFrame &frame);
     bool available() const; 
     bool readScan(ArcScan &output);
+    void Printstuff(const ArcScan &scan) const;
 
 private:
     ScannerConfig config_;
@@ -43,7 +43,7 @@ private:
     uint16_t rightMin_ = UINT16_MAX;
     uint16_t centerMin_ = UINT16_MAX;
     float Startdeg = 0.0f;
-    float latchStartdeg = 60.0f;
+    float latchdeg = 60.0f;
     bool scanReady_ = false;
     bool prevAngleRead_ = false;
     ArcScan scan_ = {};
