@@ -1,15 +1,19 @@
 #include <Arduino.h>
 #include <ESP32Servo.h>
+#include <scanner.h>
 
 Servo throttle;
 Servo steering;
+Scanner scanner;
+ArcScan scan;
+LiDAR lidar;
 
 constexpr int NEUTRAL_US = 1500;
 constexpr int TEST_US = 1565;  // test value
 
 void setup() {
   Serial.begin(115200);
-
+/*
   throttle.setPeriodHertz(50);
   throttle.attach(D6, 1000, 2000);
   throttle.writeMicroseconds(NEUTRAL_US);
@@ -17,10 +21,22 @@ void setup() {
   steering.setPeriodHertz(50);
   steering.attach(D5, 1000, 2000);
   steering.writeMicroseconds(1500);
+  */
 }
 
 void loop() {
-  if (Serial.available()) {
+
+  LiDARFrame frame;
+    while (lidar.readFrame(frame)) {
+        scanner.update(frame);
+    }
+
+    ArcScan scan;
+    if (scanner.readScan(scan)) {
+        scanner.Printstuff(scan);
+    }
+
+  /* if (Serial.available()) {
     char command = Serial.read();
 
     if (command == 'r') {
@@ -33,5 +49,7 @@ void loop() {
   }
 
   delay(1);
+  */
+
 }
 

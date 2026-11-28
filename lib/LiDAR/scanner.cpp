@@ -1,4 +1,5 @@
 #include "scanner.h"
+#include <Arduino.h>
 
 int16_t ArcScan::closerSide() const {
     if (!leftvalid || !rightvalid) {
@@ -92,6 +93,21 @@ bool Scanner::readScan(ArcScan &output) {
     output = scan_;
     scanReady_ = false; // Reset the ready flag after reading
     return true;
+}
+
+void Scanner::Printstuff(const ArcScan &scan) const {
+    Serial.print("Left Min: ");
+    Serial.print(scan.leftMin);
+    Serial.print(" | Right Min: ");
+    Serial.print(scan.rightMin);
+    Serial.print(" | Center Min: ");
+    Serial.print(scan.centerMin);
+    Serial.print(" | Left Valid: ");
+    Serial.print(scan.leftvalid);
+    Serial.print(" | Right Valid: ");
+    Serial.print(scan.rightvalid);
+    Serial.print(" | Center Valid: ");
+    Serial.println(scan.centervalid);
 }
 
 
