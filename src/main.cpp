@@ -1,55 +1,38 @@
 #include <Arduino.h>
-#include <ESP32Servo.h>
-#include <scanner.h>
+#include <freertos/FreeRTOS.h>
+#include "freertos/task.h"
+#include <freertos/queue.h>
 
-Servo throttle;
-Servo steering;
-Scanner scanner;
-ArcScan scan;
+#include "lidar.h"
+#include "control.h"
+#include "sensor_task.h"
+#include "status.h"
+
 LiDAR lidar;
+QueueHandle_t sensorQueue = nullptr;
+QueueHandle_t statusQueue = nullptr;
 
 constexpr int NEUTRAL_US = 1500;
 constexpr int TEST_US = 1565;  // test value
 
 void setup() {
   Serial.begin(115200);
-/*
-  throttle.setPeriodHertz(50);
-  throttle.attach(D6, 1000, 2000);
-  throttle.writeMicroseconds(NEUTRAL_US);
 
-  steering.setPeriodHertz(50);
-  steering.attach(D5, 1000, 2000);
-  steering.writeMicroseconds(1500);
-  */
+  // initialize lidar
+  lidar.begin(Serial1);
+
+  // create queues
+  sensorQueue = xQueueCreate(1, sizeof(SensorData));
+  statusQueue = xQueueCreate(1, sizeof(StatusData));
+
+  // create tasks
+  xTaskCreate(ControlTask, "Control", 4096, nullptr, 3, nullptr);
+  xTaskCreate(SensorTask,  "Sensor",  4096, nullptr, 2, nullptr);
+  xTaskCreate(StatusTask,  "Status",  4096, nullptr, 1, nullptr);
+
+  vTaskDelete(nullptr);
 }
 
 void loop() {
 
-  LiDARFrame frame;
-    while (lidar.readFrame(frame)) {
-        scanner.update(frame);
-    }
-
-    ArcScan scan;
-    if (scanner.readScan(scan)) {
-        scanner.Printstuff(scan);
-    }
-
-  /* if (Serial.available()) {
-    char command = Serial.read();
-
-    if (command == 'r') {
-      throttle.writeMicroseconds(TEST_US);
-      Serial.println("Running at 1565 us. Send s to stop.");
-    } else if (command == 's') {
-      throttle.writeMicroseconds(NEUTRAL_US);
-      Serial.println("Neutral: 1500 us.");
-    }
-  }
-
-  delay(1);
-  */
-
 }
-
