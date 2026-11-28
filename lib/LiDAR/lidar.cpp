@@ -1,7 +1,6 @@
 #include "lidar.h"
 #include "crc_check.h"
 #include <Arduino.h>
-#include <iostream>
 
 void LiDAR::begin(Stream &serial) {
     serial_ = &serial;
@@ -19,7 +18,7 @@ void LiDAR::update() {
         return;
     }
 
-    while (serial_->available() > 0) {
+    while (serial_->available() > 0 && !frameReady_) {
         const int byte = serial_->read();
         if (byte < 0) {
             break;
@@ -77,11 +76,9 @@ Packet is validated before decoded and stored in a LiDARFrame */
 bool LiDAR::decodePacket(LiDARFrame &output) const {
     /* check valid packet length, header, and ver_len */
     if (buffered_ != PACKET_LENGTH) {
-        std::cout << "invalid packet length: " << buffered_;
         return false;
     }
     if (buffer_[0] != HEADER || buffer_[1] != VER_LEN) {
-        std::cout << "invalid header or ver_len";
         return false;
     }
 
