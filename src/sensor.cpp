@@ -1,29 +1,26 @@
-#include <Arduino.h>
-#include <algorithm>
-#include <freertos/FreeRTOS.h>
-#include "lidar.h"
-
-#define MINIMUM_INTENSITY 12
-
-constexpr float SIDE_MAX_M  = 3.0f;
-constexpr float FRONT_MAX_M = 4.0f;
-
 /* we will check sensor readings at front, right and left for minimum distance (meters)
  * Angle range in degrees that we will check:
  * FRONT: (345, 15)
  * RIGHT: (30, 60)
  * LEFT: (300, 330)
  */
-struct SensorData {
-    float front_m;
-    float right_m;
-    float left_m;
-    TickType_t timestamp;
-};
+
+ #include <Arduino.h>
+#include <algorithm>
+#include <freertos/FreeRTOS.h>
+#include "freertos/task.h"
+#include <freertos/queue.h>
+#include "lidar.h"
+#include "sensor_task.h"
+
+#define MINIMUM_INTENSITY 12
+
+constexpr float SIDE_MAX_M  = 3.0f;
+constexpr float FRONT_MAX_M = 4.0f;
 
 // will be instantiated in main.cpp
 extern LiDAR lidar;
-extern QueueHandle_t sensorQueue;
+
 
 // Checks if our angle is between startAngle and endAngle
 static bool checkAngleInRange(float angle, float startAngle, float endAngle) {
@@ -35,9 +32,10 @@ static bool checkAngleInRange(float angle, float startAngle, float endAngle) {
     return angle >= startAngle || angle <= endAngle;
 }
 
+
 // Sensor task to check minimum distance at front, left and right (meters)
 void SensorTask(void *pvParameters) {
-    float frontMinDist = 4.0f, leftMinDist = 4.0f, rightMinDist = 4.0f;
+    float frontMinDist = FRONT_MAX_M, leftMinDist = SIDE_MAX_M, rightMinDist = SIDE_MAX_M;
     TickType_t prevDataTime = xTaskGetTickCount();
 
     while (true) {
@@ -85,7 +83,7 @@ void SensorTask(void *pvParameters) {
                 frontMinDist = leftMinDist = rightMinDist = 4.0f;
                 prevDataTime = now;
             }
-        vTaskDelay(pdMS_TO_TICKS(3));
         }
+        vTaskDelay(pdMS_TO_TICKS(3));
     }
 }
