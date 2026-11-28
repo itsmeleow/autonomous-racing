@@ -2,22 +2,28 @@
 #define LIDAR_H
 
 #include <stdint.h>
+#include <stddef.h>
 
+class Stream;
+
+/* LD19 LiDAR sends packet length of 47 bytes with 12 data points per packet */
 #define POINT_PER_PACK 12
-
+#define PACKET_LENGTH 47
 #define HEADER 0x54
+#define VER_LEN 0x2C
+
 
 typedef struct __attribute__((packed)) {
     uint16_t distance;
     uint8_t intensity;
-} LidarPointStructDef;
+} LidarPoint;
 
 typedef struct __attribute__((packed)) {
     uint8_t     header;
     uint8_t     ver_len;
     uint16_t    speed;
     uint16_t    start_angle;
-    LidarPointStructDef point[POINT_PER_PACK];
+    LidarPoint point[POINT_PER_PACK];
     uint16_t    end_angle;
     uint16_t    timestamp;
     uint8_t     crc8;
