@@ -15,6 +15,7 @@ void StatusTask(void *pvParameters) {
                           status.sensor.right_m,
                           status.cmd.steer_cmd,
                           status.cmd.throttle_cmd);
+            Serial.println();
         } else {
             Serial.println("Waiting for status data...");
         }
