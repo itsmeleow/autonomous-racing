@@ -3,6 +3,7 @@
 #include "freertos/task.h"
 #include <freertos/queue.h>
 
+#include "pins.h"
 #include "lidar.h"
 #include "control.h"
 #include "sensor_task.h"
@@ -14,7 +15,7 @@ QueueHandle_t statusQueue = nullptr;
 
 
 void setup() {
-  Serial.begin(115200);
+  Serial1.begin(230400, SERIAL_8N1, LIDAR_RX_PIN, LIDAR_TX_PIN);
 
   // initialize lidar
   lidar.begin(Serial1);

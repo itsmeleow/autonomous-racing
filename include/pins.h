@@ -6,6 +6,6 @@
 constexpr int STEER_PIN = 8;   // Board label: D5
 constexpr int ESC_PIN   = 9;   // Board label: D6
 
-// TODO: LiDAR UART pins
-// constexpr int LIDAR_RX_PIN = ...;
-// constexpr int LIDAR_TX_PIN = ...;
+// LiDAR UART pins
+constexpr int LIDAR_RX_PIN = 44;
+constexpr int LIDAR_TX_PIN = -1; // not used, the ld19 only sends data

@@ -10,11 +10,15 @@ Servo escMotor;
 
 
 // convert steering and throttle commands to microsecond pulse for PWM
-static int cmdToMicros(float cmd) {
+static int steeringToMicros(float cmd) {
     cmd = std::clamp(cmd, -1.0f, 1.0f);
     return static_cast<int>(1500.0f + cmd * 500.0f);
 }
-
+static int throttleToMicros(float cmd) {
+    // hard capping throttle to 20%, this car is so fast wth
+    cmd = std::clamp(cmd, 0.0f, 0.20f);
+    return static_cast<int>(1500.0f + cmd * 500.0f);
+}
 
 // Control task will handle calling wall follow algorithm and control over motors
 void ControlTask(void *) {
@@ -22,6 +26,7 @@ void ControlTask(void *) {
     SensorData sensorData;
     StatusData statusData;
     ControlCommand cmd = {0.0f, 0.0f};
+    static TickType_t lastSensorTime = 0;
 
     // setup the servo and esc
     steerServo.setPeriodHertz(50);
@@ -29,15 +34,13 @@ void ControlTask(void *) {
     steerServo.attach(STEER_PIN, 1000, 2000);
     escMotor.attach(ESC_PIN, 1000, 2000);
 
-    // at neutral, allow esc to arm
+    // at neutral, allow esc to arm (waiting for 2s)
     steerServo.writeMicroseconds(1500);
     escMotor.writeMicroseconds(1500);
     vTaskDelay(pdMS_TO_TICKS(2000));
 
     TickType_t previousTick = xTaskGetTickCount();
-
-    // steerServo.writeMicroseconds(steer_us);  // 1000–2000 µs
-    // escMotor.writeMicroseconds(esc_us);      // 1000–2000 µs
+    
     while (true) {
         bool receivedData = (xQueuePeek(sensorQueue, &sensorData, 0) == pdTRUE);
         
@@ -47,15 +50,18 @@ void ControlTask(void *) {
 
         bool failsafe_en = !isFreshData;
         if (isFreshData) {
-            cmd = follower.update(sensorData.left_m, sensorData.front_m, sensorData.right_m, 0.02f);
+            if (sensorData.timestamp != lastSensorTime) {
+                cmd = follower.update(sensorData.left_m, sensorData.front_m, sensorData.right_m, 0.10f);
+                lastSensorTime = sensorData.timestamp;
+            }
         } else {
             cmd = {0.0f, 0.0f};
             follower.reset();
-        }           
+        }
         
         // write PWM to servo & esc
-        steerServo.writeMicroseconds(cmdToMicros(cmd.steer_cmd));
-        escMotor.writeMicroseconds(cmdToMicros(cmd.throttle_cmd));
+        steerServo.writeMicroseconds(steeringToMicros(cmd.steer_cmd));
+        escMotor.writeMicroseconds(throttleToMicros(cmd.throttle_cmd));
 
         // publish to the status task
         statusData = {sensorData, cmd, failsafe_en};
