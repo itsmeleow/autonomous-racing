@@ -1,5 +1,6 @@
 #include "lidar.h"
 #include "crc_check.h"
+#ifndef LIDAR_NO_UART
 #include <Arduino.h>
 
 void LiDAR::begin(Stream &serial) {
@@ -7,12 +8,15 @@ void LiDAR::begin(Stream &serial) {
     reset();
 }
 
+#endif
+
 void LiDAR::reset() {
     buffered_ = 0;
     frameReady_ = false;
     frame_ = {};
 }
 
+#ifndef LIDAR_NO_UART
 void LiDAR::update() {
     if (serial_ == nullptr) {
         return;
@@ -23,8 +27,14 @@ void LiDAR::update() {
         if (byte < 0) {
             break;
         }
-        processByte(static_cast<uint8_t>(byte));
+        ingestByte(static_cast<uint8_t>(byte));
     }
+}
+
+#endif
+
+void LiDAR::ingestByte(uint8_t byte) {
+    if (!frameReady_) processByte(byte);
 }
 
 bool LiDAR::available() const {

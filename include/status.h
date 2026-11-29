@@ -6,6 +6,7 @@
 struct StatusData {
     SensorData sensor;
     ControlCommand cmd;
+    bool failsafe_en;
 };
 
 // will be instantiated in main.cpp

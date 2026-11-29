@@ -8,24 +8,6 @@
 #include <Arduino.h>
 #include <algorithm>
 #include <freertos/FreeRTOS.h>
-#include <freertos/queue.h>
-#include "lidar.h"
-
-#define MINIMUM_INTENSITY 12
-
-constexpr float SIDE_MAX_M  = 3.0f;
-constexpr float FRONT_MAX_M = 4.0f;
-
-/* we will check sensor readings at front, right and left for minimum distance (meters)
- * Angle range in degrees that we will check:
- * FRONT: (345, 15)
- * RIGHT: (30, 60)
- * LEFT: (300, 330)
- */
-
- #include <Arduino.h>
-#include <algorithm>
-#include <freertos/FreeRTOS.h>
 #include "freertos/task.h"
 #include <freertos/queue.h>
 #include "lidar.h"

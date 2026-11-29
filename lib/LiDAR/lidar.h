@@ -37,6 +37,9 @@ public:
 
     // Call frequently from loop(); consumes bytes already available on the UART.
     void update();
+    // Feed raw bytes when there is no UART. Drain each ready frame before more.
+    // adding this to use for the simulator
+    void ingestByte(uint8_t byte);
     bool available() const;
     // Returns false when no new frame is ready; leaves output unchanged.
     bool readFrame(LiDARFrame &output);

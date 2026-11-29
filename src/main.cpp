@@ -12,8 +12,6 @@ LiDAR lidar;
 QueueHandle_t sensorQueue = nullptr;
 QueueHandle_t statusQueue = nullptr;
 
-constexpr int NEUTRAL_US = 1500;
-constexpr int TEST_US = 1565;  // test value
 
 void setup() {
   Serial.begin(115200);
