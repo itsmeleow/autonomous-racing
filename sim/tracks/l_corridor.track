@@ -1,0 +1,9 @@
+# start_x start_y heading_rad left_bound right_bound
+0 0.35 -0.10 -2 6
+# x1 y1 x2 y2 wall segments
+-1 1 4 1
+-1 -1 5 -1
+4 1 4 5
+6 -1 6 5
+4 5 6 5
+5 -1 6 -1

@@ -2,6 +2,4 @@
 .vscode
 .DS_Store
 /sim/__pycache__/
-/sim/*
 /compile_commands.json
-/archive/*

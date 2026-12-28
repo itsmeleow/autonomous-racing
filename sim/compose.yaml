@@ -1,0 +1,17 @@
+services:
+  simulator:
+    build: .
+    platform: linux/amd64
+    init: true
+    tmpfs:
+      - /tmp:exec
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SIM_LIDAR_REPLAY: ${SIM_LIDAR_REPLAY:-}
+      SIM_TRACK: ${SIM_TRACK:-straight}
+      SIM_SPEED: ${SIM_SPEED:-1.0}
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    volumes:
+      - ..:/project:ro
+    command: ["bash", "/project/sim/start.sh"]
